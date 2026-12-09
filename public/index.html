@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f3" />
+    <meta
+      name="description"
+      content="Izanagi · Control horario personal con calendario, turnos y cálculo de nómina."
+    />
+    <title>Izanagi · Control horario</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme-init.js"></script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="top-glow" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="topbar__side" aria-hidden="true"></div>
+      <div class="brand">Izanagi</div>
+      <div class="topbar__side topbar__side--end">
+        <button
+          class="theme-toggle"
+          id="themeToggle"
+          type="button"
+          aria-label="Cambiar a modo oscuro"
+          title="Cambiar tema"
+        >
+          <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8 8.5 8.5 0 1 0 20.2 14.6Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path
+              d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span id="themeLabel">Modo oscuro</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card calendar-card" aria-labelledby="monthLabel">
+        <div class="calendar-toolbar">
+          <button class="nav-btn" id="prevMonth" type="button" aria-label="Mes anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m14.5 5-7 7 7 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+
+          <div class="month-heading">
+            <p class="eyebrow">Calendario</p>
+            <h1 id="monthLabel">Diciembre 2026</h1>
+          </div>
+
+          <button class="nav-btn" id="nextMonth" type="button" aria-label="Mes siguiente">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m9.5 5 7 7-7 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div class="weekdays" aria-hidden="true">
+          <span>Lun</span>
+          <span>Mar</span>
+          <span>Mié</span>
+          <span>Jue</span>
+          <span>Vie</span>
+          <span>Sáb</span>
+          <span>Dom</span>
+        </div>
+
+        <div
+          class="calendar-grid"
+          id="calendarGrid"
+          role="grid"
+          aria-label="Calendario mensual de turnos"
+        ></div>
+
+        <div class="calendar-legend">
+          <span class="legend-item"><i class="legend-dot legend-dot--today"></i>Hoy</span>
+          <span class="legend-item"><i class="legend-dot legend-dot--work"></i>Día con turnos</span>
+          <span class="legend-hint">Pulsa un día para añadir o editar turnos.</span>
+        </div>
+      </section>
+
+      <section class="rates" aria-label="Valores de nómina">
+        <label class="rate-card" for="hourlyRate">
+          <span class="rate-card__label">Sueldo x hora</span>
+          <span class="rate-card__control">
+            <input
+              id="hourlyRate"
+              type="number"
+              min="0"
+              max="100000"
+              step="0.01"
+              inputmode="decimal"
+              autocomplete="off"
+              value="10.00"
+            />
+            <span class="rate-card__suffix">€/h</span>
+          </span>
+          <span class="rate-card__hint">Se aplica a todas las horas trabajadas.</span>
+        </label>
+
+        <label class="rate-card" for="nightPlus">
+          <span class="rate-card__label">Plus x nocturnidad</span>
+          <span class="rate-card__control">
+            <input
+              id="nightPlus"
+              type="number"
+              min="0"
+              max="100000"
+              step="0.01"
+              inputmode="decimal"
+              autocomplete="off"
+              value="0.50"
+            />
+            <span class="rate-card__suffix">€/h</span>
+          </span>
+          <span class="rate-card__hint">Se paga en las horas entre las 22:00 y las 06:00.</span>
+        </label>
+      </section>
+
+      <section class="dashboard" aria-labelledby="dashboardTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nómina</p>
+            <h2 id="dashboardTitle">Resumen</h2>
+          </div>
+          <p class="section-note" id="periodNote"></p>
+        </div>
+
+        <div class="stats">
+          <article class="stat-card">
+            <p class="stat-label">Horas este mes</p>
+            <p class="stat-value" id="hoursMonth">0h</p>
+            <p class="stat-meta" id="hoursMonthRange"></p>
+          </article>
+
+          <article class="stat-card">
+            <p class="stat-label">Horas del 15 al 15</p>
+            <p class="stat-value" id="hoursPeriod">0h</p>
+            <p class="stat-meta" id="hoursPeriodRange"></p>
+          </article>
+
+          <article class="stat-card stat-card--accent">
+            <p class="stat-label">Sueldo previsto</p>
+            <p class="stat-value" id="salaryForecast">0,00 €</p>
+            <p class="stat-meta" id="salaryCutoff"></p>
+          </article>
+        </div>
+
+        <div class="breakdown" aria-label="Desglose del sueldo">
+          <div class="breakdown__item">
+            <span>Horas base</span>
+            <strong id="breakdownBase">0,00 €</strong>
+          </div>
+          <div class="breakdown__item">
+            <span>Nocturnidad</span>
+            <strong id="breakdownNight">0,00 €</strong>
+          </div>
+          <div class="breakdown__item">
+            <span>Horas nocturnas</span>
+            <strong id="breakdownNightHours">0h</strong>
+          </div>
+          <div class="breakdown__item breakdown__item--total">
+            <span>Total del periodo</span>
+            <strong id="breakdownTotal">0,00 €</strong>
+          </div>
+        </div>
+
+        <div class="history">
+          <div class="history__heading">
+            <div>
+              <h3>Últimos sueldos</h3>
+              <p>Los 10 periodos más recientes.</p>
+            </div>
+            <span class="history__badge" id="historyCount">0 registros</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Mes y año</th>
+                  <th scope="col" class="is-numeric">Sueldo</th>
+                </tr>
+              </thead>
+              <tbody id="salaryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="day-dialog" id="dayDialog">
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <div>
+            <p class="eyebrow">Turnos del día</p>
+            <h2 id="dialogDate">—</h2>
+            <p class="dialog-summary" id="dialogSummary"></p>
+          </div>
+          <button class="icon-btn" id="closeDialog" type="button" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M6 6l12 12M18 6 6 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </header>
+
+        <div class="day-events" id="dayEvents"></div>
+
+        <form class="event-form" id="eventForm" novalidate>
+          <input type="hidden" id="eventId" />
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Nombre del evento</span>
+              <input
+                id="eventName"
+                name="name"
+                type="text"
+                maxlength="120"
+                placeholder="Campo vacío"
+                autocomplete="off"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>Lugar</span>
+              <input
+                id="eventPlace"
+                name="place"
+                type="text"
+                maxlength="120"
+                placeholder="Campo vacío"
+                autocomplete="off"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>Hora de entrada</span>
+              <input id="eventStart" name="start" type="time" step="60" required />
+            </label>
+
+            <label class="field">
+              <span>Hora de salida</span>
+              <input id="eventEnd" name="end" type="time" step="60" required />
+            </label>
+          </div>
+
+          <p class="form-error" id="formError" role="alert" hidden></p>
+
+          <div class="dialog-actions">
+            <button class="btn btn--ghost" id="cancelEdit" type="button" hidden>
+              Cancelar edición
+            </button>
+            <button class="btn btn--primary" id="submitEvent" type="submit">Añadir turno</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog
+      class="confirm-dialog"
+      id="deleteDialog"
+      aria-labelledby="deleteDialogTitle"
+      aria-describedby="deleteDialogText"
+    >
+      <div class="confirm-shell">
+        <div class="confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10 11v5M14 11v5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <p class="eyebrow">Eliminar turno</p>
+        <h2 id="deleteDialogTitle">¿Eliminar este turno?</h2>
+        <p class="confirm-text" id="deleteDialogText"></p>
+        <div class="confirm-actions">
+          <button class="btn btn--ghost" id="cancelDelete" type="button">Cancelar</button>
+          <button class="btn btn--danger" id="confirmDelete" type="button">Eliminar</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

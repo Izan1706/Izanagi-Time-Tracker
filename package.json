@@ -1,0 +1,24 @@
+{
+  "name": "izanagi-time-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted work time tracker with calendar, night-shift pay and 15-to-15 payroll forecasts.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "time-tracker",
+    "work-hours",
+    "calendar",
+    "payroll",
+    "night-shift",
+    "javascript",
+    "nodejs",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
