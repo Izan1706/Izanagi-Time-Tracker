@@ -15,7 +15,7 @@ It is also part of my journey learning to develop software more efficiently with
 ## Features
 
 - Monthly calendar with previous/next navigation.
-- Add multiple shifts per day: event name, place, start time and end time.
+- Add multiple shifts per day: work name, place, start time and end time.
 - Worked days are highlighted in green and show the total hours for the day.
 - Shifts that cross midnight are supported (for example, 22:00 → 06:00).
 - Night premium calculated automatically for hours between 22:00 and 06:00.
