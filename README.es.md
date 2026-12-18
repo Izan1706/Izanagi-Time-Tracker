@@ -15,7 +15,7 @@ También forma parte de mi proceso de aprendizaje para desarrollar software de f
 ## Características
 
 - Calendario mensual con navegación al mes anterior y siguiente.
-- Varios turnos por día: nombre del evento, lugar, hora de entrada y hora de salida.
+- Varios turnos por día: nombre del trabajo, lugar, hora de entrada y hora de salida.
 - Los días trabajados se marcan en verde y muestran el total de horas del día.
 - Compatibilidad con turnos que cruzan medianoche (por ejemplo, 22:00 → 06:00).
 - Plus de nocturnidad calculado automáticamente para las horas entre las 22:00 y las 06:00.
